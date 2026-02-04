@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Make a Wish Darshu! 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;900&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        /* --- 🎀 GLOBAL STYLES 🎀 --- */
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle, #ffdde1 0%, #ee9ca7 100%);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            perspective: 1200px; /* CRITICAL: Controls 3D depth */
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- TEXT & UI --- */
+        .header-container {
+            position: absolute; top: 10%; width: 100%; text-align: center;
+            pointer-events: none; z-index: 10;
+        }
+        
+        .hanging-title {
+            font-family: 'Sacramento', cursive;
+            font-size: 3.5rem; color: #d6336c;
+            text-shadow: 2px 2px 0px #fff, 0 0 15px rgba(255, 105, 180, 0.5);
+            margin: 0;
+            animation: swing 3s ease-in-out infinite alternate;
+        }
+        @keyframes swing { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+        .subtitle {
+            font-size: 1rem; color: #c2255c; margin-top: 5px; opacity: 0.8;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 5px 15px; border-radius: 20px; display: inline-block;
+        }
+
+        /* --- 🍰 THE 3D SCENE 🍰 --- */
+        .scene {
+            width: 300px; height: 300px;
+            position: relative;
+            transform-style: preserve-3d; /* KEY TO 3D */
+            /* Initial View Angle */
+            transform: rotateX(75deg) rotateZ(0deg); 
+            transition: transform 0.1s ease-out; /* Smooth Dragging */
+            cursor: grab;
+        }
+        .scene:active { cursor: grabbing; }
+
+        /* THE CAKE BASE */
+        .cake {
+            position: absolute; top: 50%; left: 50%;
+            width: 200px; height: 200px;
+            transform: translate(-50%, -50%);
+            transform-style: preserve-3d;
+        }
+
+        /* CAKE LAYERS (Stacked to create 3D height) */
+        .layer {
+            position: absolute; width: 100%; height: 100%;
+            border-radius: 50%;
+            background: #f8c291; /* Sponge Color */
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Stack them up manually for performance */
+        .l1 { transform: translateZ(0px); background: #e17055; } /* Bottom */
+        .l2 { transform: translateZ(5px); }
+        .l3 { transform: translateZ(10px); }
+        .l4 { transform: translateZ(15px); }
+        .l5 { transform: translateZ(20px); background: #fab1a0; } /* Filling */
+        .l6 { transform: translateZ(25px); }
+        .l7 { transform: translateZ(30px); }
+        .l8 { transform: translateZ(35px); }
+        .l9 { transform: translateZ(40px); background: #fff0f5; } /* Icing Top */
+        
+        /* ICING DRIPS (Decoration) */
+        .icing-rim {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 6px solid #fff0f5;
+            transform: translateZ(38px);
+            pointer-events: none;
+        }
+
+        /* --- THE SLICE (HIDDEN UNTIL CUT) --- */
+        .slice-group {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            transform-style: preserve-3d;
+            pointer-events: none; /* Passes clicks unless active */
+            transition: transform 1s ease-in-out, opacity 1s;
+        }
+
+        /* The wedge shape */
+        .wedge {
+            position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 100px 100px 0 100px;
+            border-color: #f8c291 transparent transparent transparent;
+            transform-origin: 50% 0;
+            /* Create pie slice shape */
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            transform: translate(-50%, 0) rotate(0deg); 
+        }
+
+        /* --- CANDLES --- */
+        .candle-container {
+            position: absolute; width: 20px; height: 20px;
+            transform-style: preserve-3d;
+            z-index: 50; cursor: pointer;
+        }
+        /* Position them on the circle */
+        .c1 { top: 30px; left: 90px; transform: translateZ(40px) rotateX(-90deg); }
+        .c2 { top: 90px; right: 30px; transform: translateZ(40px) rotateX(-90deg); }
+        .c3 { bottom: 30px; left: 90px; transform: translateZ(40px) rotateX(-90deg); }
+        .c4 { top: 90px; left: 30px; transform: translateZ(40px) rotateX(-90deg); }
+        .c5 { top: 90px; left: 90px; transform: translateZ(40px) rotateX(-90deg); } /* Center */
+
+        .stick {
+            width: 8px; height: 40px;
+            background: repeating-linear-gradient(45deg, #81ecec, #81ecec 5px, #fff 5px, #fff 10px);
+            border-radius: 4px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .flame {
+            width: 12px; height: 20px;
+            background: #fdcb6e;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute; top: -15px; left: -2px;
+            animation: flicker 0.2s infinite alternate;
+            box-shadow: 0 0 10px #e17055, 0 0 20px #e17055;
+        }
+        .flame.out { display: none; }
+        @keyframes flicker { from { opacity: 0.8; transform: scale(0.9); } to { opacity: 1; transform: scale(1.1); } }
+
+        /* --- PLATE --- */
+        .plate {
+            width: 260px; height: 260px;
+            background: white; border-radius: 50%;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) translateZ(-5px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        /* --- POPUP MODAL --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000;
+            justify-content: center; align-items: center;
+        }
+        .modal-card {
+            background: white; padding: 30px; border-radius: 20px;
+            width: 85%; max-width: 320px; text-align: center;
+            border: 4px solid #ff9a9e;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            animation: popUp 0.4s ease;
+            position: relative;
+        }
+        @keyframes popUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .close-btn {
+            position: absolute; top: 10px; right: 15px;
+            font-size: 1.5rem; color: #888; cursor: pointer;
+            font-weight: bold;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #ff9a9e, #ff6f61);
+            color: white; border: none; padding: 12px 30px;
+            border-radius: 50px; font-weight: bold; font-size: 1.1rem;
+            margin-top: 20px; cursor: pointer; width: 100%;
+            box-shadow: 0 5px 15px rgba(255,111,97,0.3);
+        }
+
+        /* --- BOTTOM NEXT BUTTON (Initially Hidden) --- */
+        #page-next-btn {
+            display: none; position: fixed; bottom: 30px;
+            background: white; color: #ff6f61; border: 2px solid #ff6f61;
+            padding: 10px 25px; border-radius: 30px;
+            font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer; z-index: 100;
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="hbd-music" loop src="assets/hbd.mp3"></audio>
+    <audio id="pop-sound" src="assets/pop.mp3"></audio>
+
+    <div class="header-container">
+        <h1 class="hanging-title">Happy Birthday Darshu!</h1>
+        <div class="subtitle" id="status-text">Blow out the candles! 💨</div>
+    </div>
+
+    <div id="scene" class="scene">
+        
+        <div class="plate"></div>
+
+        <div class="cake" id="cake-body">
+            <div class="layer l1"></div>
+            <div class="layer l2"></div>
+            <div class="layer l3"></div>
+            <div class="layer l4"></div>
+            <div class="layer l5"></div>
+            <div class="layer l6"></div>
+            <div class="layer l7"></div>
+            <div class="layer l8"></div>
+            <div class="layer l9" onclick="tryCutCake()"></div> <div class="candle-container c1" onclick="blowCandle(this)"><div class="stick"></div><div class="flame"></div></div>
+            <div class="candle-container c2" onclick="blowCandle(this)"><div class="stick"></div><div class="flame"></div></div>
+            <div class="candle-container c3" onclick="blowCandle(this)"><div class="stick"></div><div class="flame"></div></div>
+            <div class="candle-container c4" onclick="blowCandle(this)"><div class="stick"></div><div class="flame"></div></div>
+            <div class="candle-container c5" onclick="blowCandle(this)"><div class="stick"></div><div class="flame"></div></div>
+
+            <div class="slice-group" id="slice">
+                <div class="layer l9" style="clip-path: polygon(50% 50%, 100% 0, 100% 50%); background: #ffe0e6; transform: translateZ(41px);"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="msg-modal" class="modal">
+        <div class="modal-card">
+            <span class="close-btn" onclick="closeModal()">×</span>
+            <h2 style="color:#ff6f61; font-family:'Sacramento', cursive; font-size:2.5rem; margin:0;">Yummy!</h2>
+            <p>You got the first slice! 🍰<br>Hope your day is as sweet as this cake.</p>
+            <button class="next-btn" onclick="goToNext()">Next Gift 🎁</button>
+        </div>
+    </div>
+
+    <button id="page-next-btn" onclick="goToNext()">Next Surprise ➡️</button>
+
+    <script>
+        // --- GAME STATE ---
+        let candlesActive = 5;
+        let cakeCut = false;
+        let audioStarted = false;
+
+        // --- AUDIO ---
+        function playPop() {
+            const sound = document.getElementById('pop-sound');
+            if(sound) { sound.currentTime=0; sound.play().catch(()=>{}); }
+        }
+
+        function startMusic() {
+            if(!audioStarted) {
+                const music = document.getElementById('hbd-music');
+                if(music) { music.volume=0.3; music.play().catch(()=>{}); }
+                audioStarted = true;
+            }
+        }
+
+        // --- INTERACTION: ROTATE ---
+        const scene = document.getElementById('scene');
+        let isDragging = false;
+        let startX, startY;
+        let rotateX = 60; // Initial Tilt
+        let rotateZ = 0;
+
+        document.body.addEventListener('touchstart', (e) => {
+            if(e.target.closest('.candle-container') || e.target.closest('.modal')) return;
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            startMusic();
+        });
+
+        document.body.addEventListener('touchmove', (e) => {
+            if(!isDragging) return;
+            e.preventDefault();
+            let deltaX = e.touches[0].clientX - startX;
+            let deltaY = e.touches[0].clientY - startY;
+            
+            // Update rotation
+            rotateZ += deltaX * 0.5;
+            rotateX -= deltaY * 0.5;
+
+            // Clamp X to prevent flipping
+            if(rotateX < 10) rotateX = 10;
+            if(rotateX > 90) rotateX = 90;
+
+            scene.style.transform = `rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`;
+            
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.body.addEventListener('touchend', () => isDragging = false);
+
+        // --- LOGIC: BLOW CANDLES ---
+        function blowCandle(element) {
+            startMusic();
+            const flame = element.querySelector('.flame');
+            if(flame && !flame.classList.contains('out')) {
+                playPop();
+                flame.classList.add('out');
+                candlesActive--;
+
+                if(candlesActive === 0) {
+                    document.getElementById('status-text').innerText = "Yay! Now tap the cake to CUT it! 🔪";
+                    document.getElementById('status-text').style.background = "#fff";
+                    document.getElementById('status-text').style.fontWeight = "bold";
+                }
+            }
+        }
+
+        // --- LOGIC: CUT CAKE ---
+        function tryCutCake() {
+            if(candlesActive > 0) {
+                // Shake effect if trying to cut early
+                scene.style.transform = `rotateX(${rotateX}deg) rotateZ(${rotateZ - 5}deg)`;
+                setTimeout(() => scene.style.transform = `rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`, 100);
+                return;
+            }
+
+            if(!cakeCut) {
+                cakeCut = true;
+                playPop();
+                
+                // 1. Animate Slice Out
+                const slice = document.getElementById('slice');
+                slice.style.transform = "translateZ(60px) translateY(-50px) rotate(20deg)";
+                slice.style.opacity = "0";
+
+                // 2. Change Cake Graphic (Simulate cut hole)
+                // We fake it by rotating the cake slightly so the gap isn't obvious yet, or just showing the modal
+                
+                setTimeout(() => {
+                    document.getElementById('msg-modal').style.display = 'flex';
+                }, 800);
+            }
+        }
+
+        // --- LOGIC: POPUP ---
+        function closeModal() {
+            document.getElementById('msg-modal').style.display = 'none';
+            // Show the bottom Next button
+            const nextBtn = document.getElementById('page-next-btn');
+            nextBtn.style.display = "block";
+            nextBtn.style.animation = "popUp 0.5s ease";
+        }
+
+        function goToNext() {
+            window.location.href = "home.html";
+        }
+    </script>
+</body>
+</html>

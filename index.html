@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Welcome Pookie 🎀</title>
+    <link rel="stylesheet" href="login.style.css">
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+    
+    <div class="glass-container" id="card">
+        <h1>Welcome Pookie 🎀</h1>
+        <p class="subtitle">Enter the secret code</p>
+        
+        <div class="image-wrapper">
+            <img id="cat-reaction" src="assets/laughing-cat.jpg" class="cat-img">
+        </div>
+        
+        <div class="input-group">
+            <input type="password" id="passInput" placeholder="Password...">
+            <button class="btn" id="unlockBtn">💖</button>
+        </div>
+        
+        <div id="hint" class="hint-box">...</div>
+    </div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <img src="assets/happy-cat.jpg" class="happy-img">
+            <h2>Yayyy! 🎉</h2>
+            <p>You guessed it right!<br>Happy birthday my love ❤️</p>
+            <button class="enter-btn" id="enterWorldBtn">Enter World 🌸</button>
+        </div>
+    </div>
+
+    <script src="login.script.js"></script>
+</body>
+</html>
